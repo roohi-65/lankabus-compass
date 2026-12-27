@@ -8,7 +8,6 @@ import StopRow from '../components/StopRow';
 import { routes, stops, routesById, stopsById, districtCount } from '../data';
 import { searchAll } from '../utils/search';
 import { useApp } from '../context/AppContext';
-import { useAuth } from '../context/AuthContext';
 import { colors, radius } from '../theme';
 
 const POPULAR = [
@@ -24,7 +23,6 @@ const POPULAR = [
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { recents, addRecent, clearRecents, favorites } = useApp();
-  const { user, logout } = useAuth();
   const [query, setQuery] = useState('');
   const results = useMemo(() => (query.trim() ? searchAll(query) : null), [query]);
 
@@ -52,11 +50,11 @@ export default function HomeScreen({ navigation }) {
   return (
     <ScrollView style={s.screen} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
       <View style={[s.hero, { paddingTop: insets.top + 16 }]}>
-        <View style={s.userRow}>
-          <Text style={s.hello}>Hello, {user ? user.name : ''}</Text>
-          <Pressable onPress={logout} hitSlop={10} style={s.logout}>
-            <Ionicons name="log-out-outline" size={18} color="#fff" />
-            <Text style={s.logoutText}>Log out</Text>
+                <View style={s.userRow}>
+          <Text style={s.hello}>Offline bus guide</Text>
+          <Pressable onPress={() => navigation.navigate('About')} hitSlop={10} style={s.logout}>
+            <Ionicons name="information-circle-outline" size={20} color="#fff" />
+            <Text style={s.logoutText}>About</Text>
           </Pressable>
         </View>
 

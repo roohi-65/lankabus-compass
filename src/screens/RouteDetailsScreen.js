@@ -1,8 +1,9 @@
 import React, { useLayoutEffect, useState } from 'react';
-import { View, Text, ScrollView, Pressable, TextInput, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Pressable,Linking, TextInput, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { RoutePlate, Pill, SectionTitle, HeartButton } from '../components/ui';
-import { routesById, stopsById } from '../data';
+import { RoutePlate, Pill, SectionTitle, HeartButton, DataBadge } from '../components/ui';
+import { routesById, stopsById, verifiedById } from '../data';
+import { FEEDBACK_EMAIL } from '../config';
 import { useApp } from '../context/AppContext';
 import { fmtClock, fmtDuration, stopOffset, toMin, useNow, whenLabel, nextTimesAtStop } from '../utils/time';
 import { colors, radius } from '../theme';
@@ -115,10 +116,25 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
           multiline
         />
       </View>
-      <Text style={s.disclaimer}>
-        Buses run both ways on the same timetable. Fares and times are approximate, built from a hand-made dataset. Check with the bus crew or SLTB/NTC before
-        travelling.
-      </Text>
+            <View style={s.status}>
+        <DataBadge verified={!!verifiedById[route.id]} />
+        <Text style={s.statusText}>
+          {verifiedById[route.id]
+            ? `Checked against ${verifiedById[route.id].source} (${verifiedById[route.id].checked}).`
+            : 'Fare and times are estimated and may differ. Please confirm with the conductor or SLTB/NTC before travelling.'}
+        </Text>
+      </View>
+      <Pressable
+        style={s.report}
+        onPress={() =>
+          Linking.openURL(
+            `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`LankaBus Compass: correction for route ${route.number} ${route.name}`)}&body=${encodeURIComponent('What is wrong or missing (fare, time, stops)?\n\nWhat is correct?\n')}`
+          )
+        }
+      >
+        <Ionicons name="flag-outline" size={18} color={colors.maroon} />
+        <Text style={s.reportText}>Report wrong information</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -184,5 +200,8 @@ const s = StyleSheet.create({
     color: colors.text,
     textAlignVertical: 'top',
   },
-  disclaimer: { margin: 16, fontSize: 12, color: colors.muted, lineHeight: 17 },
+  status: { margin: 16, marginBottom: 8, gap: 8, alignItems: 'flex-start' },
+  statusText: { fontSize: 13, color: colors.muted, lineHeight: 18 },
+  report: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 4, paddingVertical: 10 },
+  reportText: { color: colors.maroon, fontWeight: '800', fontSize: 14 },
 });

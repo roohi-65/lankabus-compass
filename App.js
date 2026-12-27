@@ -5,11 +5,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-
 import SplashView from './src/components/SplashView';
-import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { AppProvider, useApp } from './src/context/AppContext';
-import LoginScreen from './src/screens/LoginScreen';
+import AboutScreen from './src/screens/AboutScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import RoutesScreen from './src/screens/RoutesScreen';
 import RouteDetailsScreen from './src/screens/RouteDetailsScreen';
@@ -22,21 +20,13 @@ import { colors } from './src/theme';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
-
 const headerOptions = {
   headerStyle: { backgroundColor: colors.ink },
   headerTintColor: '#fff',
   headerTitleStyle: { fontWeight: '800' },
   headerShadowVisible: false,
 };
-
-const TAB_ICONS = {
-  Home: 'compass',
-  Routes: 'bus',
-  Stops: 'location',
-  Trip: 'swap-horizontal',
-  Saved: 'bookmark',
-};
+const TAB_ICONS = { Home: 'compass', Routes: 'bus', Stops: 'location', Trip: 'swap-horizontal', Saved: 'bookmark' };
 
 function Tabs() {
   return (
@@ -61,32 +51,22 @@ function Tabs() {
 
 function Root() {
   const { ready } = useApp();
-  const auth = useAuth();
   const [minDone, setMinDone] = useState(false);
 
-  // keep the splash visible for at least 2.5 seconds
   useEffect(() => {
     const t = setTimeout(() => setMinDone(true), 2500);
     return () => clearTimeout(t);
   }, []);
 
-  // 1. splash while data and account load
-  if (!ready || !auth.ready || !minDone) {
-    return <SplashView />;
-  }
+  if (!ready || !minDone) return <SplashView />;
 
-  // 2. login or create-account screen
-  if (!auth.loggedIn) {
-    return <LoginScreen />;
-  }
-
-  // 3. the main app
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={headerOptions}>
         <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="RouteDetails" component={RouteDetailsScreen} options={{ title: 'Route' }} />
         <Stack.Screen name="StopDetails" component={StopDetailsScreen} options={{ title: 'Stop' }} />
+        <Stack.Screen name="About" component={AboutScreen} options={{ title: 'About' }} />
         <Stack.Screen
           name="StopPicker"
           component={StopPickerScreen}
@@ -103,12 +83,10 @@ function Root() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <AppProvider>
-          <StatusBar style="light" />
-          <Root />
-        </AppProvider>
-      </AuthProvider>
+      <AppProvider>
+        <StatusBar style="light" />
+        <Root />
+      </AppProvider>
     </SafeAreaProvider>
   );
 }

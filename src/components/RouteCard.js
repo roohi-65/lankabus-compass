@@ -5,6 +5,7 @@ import { RoutePlate, Pill } from './ui';
 import { colors, radius } from '../theme';
 import { fmtDuration } from '../utils/time';
 import { useApp } from '../context/AppContext';
+import { isVerified } from '../data';
 
 export default function RouteCard({ route, onPress, footer }) {
   const { isFavorite } = useApp();
@@ -17,6 +18,7 @@ export default function RouteCard({ route, onPress, footer }) {
             {route.name}
           </Text>
           <View style={s.meta}>
+            {isVerified(route.id) && <Ionicons name="checkmark-circle" size={16} color={colors.green} />}
             <Pill text={route.type} />
             <Text style={s.metaText}>Rs {route.fare}</Text>
             <Text style={s.metaText}>{fmtDuration(route.durationMin)}</Text>
