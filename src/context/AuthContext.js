@@ -18,7 +18,32 @@ export const normalizeId = (v) => {
   else if (d.startsWith('0') && d.length === 10) d = d.slice(1);
   return d;
 };
+// Password rules used when CREATING an account.
+export const passwordRules = [
+  { key: 'len', label: 'At least 8 characters', test: (v) => v.length >= 8 },
+  { key: 'upper', label: 'One uppercase letter (A-Z)', test: (v) => /[A-Z]/.test(v) },
+  { key: 'lower', label: 'One lowercase letter (a-z)', test: (v) => /[a-z]/.test(v) },
+  { key: 'num', label: 'One number (0-9)', test: (v) => /\d/.test(v) },
+  { key: 'sym', label: 'One special character (! @ # $ % ...)', test: (v) => /[^A-Za-z0-9\s]/.test(v) },
+  {
+    key: 'common',
+    label: 'No spaces or common words like password',
+    test: (v) => !/\s/.test(v) && !/password|qwerty|12345|letmein/i.test(v),
+  },
+];
 
+// returns the rules the password does not meet yet
+export const passwordIssues = (v) => passwordRules.filter((r) => !r.test(v));
+
+// 0 = weak, 1 = fair, 2 = good, 3 = strong
+export const passwordStrength = (v) => {
+  if (!v) return -1;
+  const passed = passwordRules.filter((r) => r.test(v)).length;
+  if (passed <= 3) return 0;
+  if (passed === 4) return 1;
+  if (passed === 5) return 2;
+  return 3;
+};
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
