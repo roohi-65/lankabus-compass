@@ -1,15 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import * as Crypto from 'expo-crypto';
 import { loadJSON, saveJSON } from '../utils/storage';
 
 const USER_KEY = 'lbc:user';
 const SESSION_KEY = 'lbc:session';
 
 export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
-
-// Sri Lankan mobile/landline: 0771234567, +94771234567 or 771234567
 export const isPhone = (v) => /^(?:\+94|0)?\d{9}$/.test(v.replace(/[\s-]/g, ''));
-
-// One canonical form so "0771234567" and "+94 77 123 4567" count as the same login.
 export const normalizeId = (v) => {
   const t = v.trim();
   if (isEmail(t)) return t.toLowerCase();
@@ -18,6 +15,7 @@ export const normalizeId = (v) => {
   else if (d.startsWith('0') && d.length === 10) d = d.slice(1);
   return d;
 };
+
 // Password rules used when CREATING an account.
 export const passwordRules = [
   { key: 'len', label: 'At least 8 characters', test: (v) => v.length >= 8 },
@@ -44,19 +42,44 @@ export const passwordStrength = (v) => {
   if (passed === 5) return 2;
   return 3;
 };
+
+// ---- Password hashing -------------------------------------------------
+// We never store the password itself. We store a random salt and the
+// SHA-256 hash of (salt + password), repeated many times to slow guessing.
+const HASH_ROUNDS = 1000;
+
+const toHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+
+const makeSalt = async () => toHex(await Crypto.getRandomBytesAsync(16));
+
+const hashPassword = async (password, salt) => {
+  const sha = Crypto.CryptoDigestAlgorithm.SHA256;
+  let h = await Crypto.digestStringAsync(sha, salt + password);
+  for (let i = 1; i < HASH_ROUNDS; i++) {
+    h = await Crypto.digestStringAsync(sha, h + salt + password);
+  }
+  return h;
+};
+
+// compares two strings without stopping at the first difference
+const safeEqual = (a, b) => {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+};
+
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
-// Local-only account stored on the device (no server, works offline).
 export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false);
-  const [user, setUser] = useState(null); // { name, contact, id, password }
+  const [user, setUser] = useState(null); // { name, contact, id, salt, hash }
   const [loggedIn, setLoggedIn] = useState(false);
 
   useEffect(() => {
     (async () => {
       let saved = await loadJSON(USER_KEY, null);
-      // ignore an old PIN-style account from an earlier version
       if (saved && !saved.id) saved = null;
       const session = await loadJSON(SESSION_KEY, false);
       setUser(saved);
@@ -66,7 +89,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const register = async (name, contact, password) => {
-    const account = { name: name.trim(), contact: contact.trim(), id: normalizeId(contact), password };
+    const salt = await makeSalt();
+    const hash = await hashPassword(password, salt);
+    const account = { name: name.trim(), contact: contact.trim(), id: normalizeId(contact), salt, hash };
     await saveJSON(USER_KEY, account);
     await saveJSON(SESSION_KEY, true);
     setUser(account);
@@ -75,10 +100,32 @@ export function AuthProvider({ children }) {
 
   // returns an error message, or null when the login succeeds
   const login = async (contact, password) => {
+    const wrong = 'Wrong email/phone or password.';
     if (!user) return 'No account found. Please create one.';
-    if (user.id !== normalizeId(contact) || user.password !== password) {
-      return 'Wrong email/phone or password.';
+    if (user.id !== normalizeId(contact)) return wrong;
+
+    let ok = false;
+    if (user.hash) {
+      ok = safeEqual(await hashPassword(password, user.salt), user.hash);
+    } else if (user.password) {
+      // account saved by an older version with a plain-text password:
+      // check it once, then upgrade it to a salted hash
+      ok = user.password === password;
+      if (ok) {
+        const salt = await makeSalt();
+        const upgraded = {
+          name: user.name,
+          contact: user.contact,
+          id: user.id,
+          salt,
+          hash: await hashPassword(password, salt),
+        };
+        await saveJSON(USER_KEY, upgraded);
+        setUser(upgraded);
+      }
     }
+    if (!ok) return wrong;
+
     await saveJSON(SESSION_KEY, true);
     setLoggedIn(true);
     return null;
