@@ -21,6 +21,12 @@
   "expo-status-bar",
   "expo-font",
   [
+  "expo-location",
+  {
+    "locationWhenInUsePermission": "LankaBus Compass uses your location to find bus stops near you. It stays on your phone."
+  }
+],
+  [
     "expo-splash-screen",
     {
       "backgroundColor": "#10243A",

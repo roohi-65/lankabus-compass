@@ -1,3 +1,94 @@
 {
-  "R001": { "source": "SLTB timetable", "checked": "2026-12-27" }
+  "R001": {
+    "source": "Fare matches the NTC fare list effective 6 July 2026. Distance and running time match NTC route 01. Departure times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R002": {
+    "source": "Fare matches the NTC fare list effective 6 July 2026. Distance and running time match NTC route 01. Departure times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R003": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R004": {
+    "source": "Fare and route number match the NTC expressway fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R010": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R011": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R012": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R013": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R014": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R015": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R016": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R018": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R019": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R020": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R021": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R023": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R026": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R027": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R037": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R039": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R040": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R044": {
+    "source": "Fare and route number match the NTC inter-provincial fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  },
+  "R045": {
+    "source": "Fare and route number match the NTC expressway fare list effective 6 July 2026. Times are estimates.",
+    "checked": "2026-12-27"
+  }
 }

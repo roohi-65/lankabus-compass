@@ -79,7 +79,7 @@ export function DataBadge({ verified }) {
         color={verified ? colors.green : '#D98E04'}
       />
       <Text style={[s.badgeText, { color: verified ? colors.green : '#D98E04' }]}>
-        {verified ? 'Verified' : 'Estimated'}
+                {verified ? 'Fare verified' : 'Estimated'}
       </Text>
     </View>
   );

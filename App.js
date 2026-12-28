@@ -17,7 +17,8 @@ import TripFinderScreen from './src/screens/TripFinderScreen';
 import StopPickerScreen from './src/screens/StopPickerScreen';
 import SavedScreen from './src/screens/SavedScreen';
 import { colors } from './src/theme';
-
+import NearbyScreen from './src/screens/NearbyScreen';
+import BookingScreen from './src/screens/BookingScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const headerOptions = {
@@ -66,6 +67,8 @@ function Root() {
         <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="RouteDetails" component={RouteDetailsScreen} options={{ title: 'Route' }} />
         <Stack.Screen name="StopDetails" component={StopDetailsScreen} options={{ title: 'Stop' }} />
+                <Stack.Screen name="Nearby" component={NearbyScreen} options={{ title: 'Near me' }} />
+        <Stack.Screen name="Booking" component={BookingScreen} options={{ title: 'Reserve a seat' }} />
         <Stack.Screen name="About" component={AboutScreen} options={{ title: 'About' }} />
         <Stack.Screen
           name="StopPicker"

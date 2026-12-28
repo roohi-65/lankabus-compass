@@ -39,6 +39,8 @@ export default function HomeScreen({ navigation }) {
     { label: 'Routes', sub: `${routes.length} routes`, icon: 'bus', go: () => navigation.navigate('Routes') },
     { label: 'Stops', sub: `${stops.length} stops`, icon: 'location', go: () => navigation.navigate('Stops') },
     { label: 'Trip Finder', sub: 'From A to B', icon: 'swap-horizontal', go: () => navigation.navigate('Trip') },
+    { label: 'Near me', sub: 'Find stops by GPS', icon: 'locate', go: () => navigation.navigate('Nearby') },
+    { label: 'Book a seat', sub: 'Official services', icon: 'ticket', go: () => navigation.navigate('Booking') },
     {
       label: 'Saved',
       sub: `${favorites.routes.length + favorites.stops.length} saved`,

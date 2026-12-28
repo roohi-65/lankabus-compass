@@ -38,15 +38,17 @@ export default function AboutScreen() {
           in both directions on the same timetable.
         </Text>
         <Text style={s.text}>
-          Routes marked Verified were checked against an official source ({verifiedCount} so far). Everything else is
-          marked Estimated. Always confirm with the conductor before travelling.
+          Routes marked Fare verified have a fare and route number that match NTC's published list ({verifiedCount} so
+          far). Their times and some stops are still estimates. Everything else is marked Estimated. Always confirm
+          with the conductor before travelling.
         </Text>
       </Block>
 
       <Block title="Your privacy">
         <Text style={s.text}>
           There is no account, no ads and no tracking. The app works without internet and sends nothing anywhere.
-          Your favourites, notes and recent items stay on your phone only.
+          Your favourites, notes and recent items stay on your phone only. If you use Near me, your location is read
+          on your phone to sort stops by distance. It is never saved or sent anywhere.
         </Text>
       </Block>
 
