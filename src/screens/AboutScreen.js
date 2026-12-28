@@ -47,7 +47,8 @@ export default function AboutScreen() {
       <Block title="Your privacy">
         <Text style={s.text}>
           There is no account, no ads and no tracking. The app works without internet and sends nothing anywhere.
-          Your favourites, notes and recent items stay on your phone only.
+          Your favourites, notes and recent items stay on your phone only. If you use Near me, your location is read
+          on your phone to sort stops by distance. It is never saved or sent anywhere.
         </Text>
       </Block>
 

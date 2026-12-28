@@ -103,7 +103,12 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
           ))
         )}
       </View>
-
+      {route.distanceKm >= 100 && (
+        <Pressable style={s.reserve} onPress={() => navigation.navigate('Booking', { routeId: route.id })}>
+          <Ionicons name="ticket-outline" size={20} color={colors.ink} />
+          <Text style={s.reserveText}>How to reserve a seat</Text>
+        </Pressable>
+      )}
       <SectionTitle>My note</SectionTitle>
       <View style={{ paddingHorizontal: 16 }}>
         <TextInput
@@ -200,6 +205,8 @@ const s = StyleSheet.create({
     color: colors.text,
     textAlignVertical: 'top',
   },
+  reserve: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: 16, marginTop: 16, height: 48, borderRadius: radius.md, backgroundColor: colors.plate, borderWidth: 2, borderColor: colors.ink },
+  reserveText: { color: colors.ink, fontWeight: '900', fontSize: 15 },
   status: { margin: 16, marginBottom: 8, gap: 8, alignItems: 'flex-start' },
   statusText: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   report: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 4, paddingVertical: 10 },
