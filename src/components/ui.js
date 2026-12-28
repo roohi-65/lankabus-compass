@@ -69,7 +69,21 @@ export function Pill({ text, color }) {
     </View>
   );
 }
-
+// Shows whether a route's data was checked against an official source.
+export function DataBadge({ verified }) {
+  return (
+    <View style={[s.badge, { borderColor: verified ? colors.green : '#D98E04' }]}>
+      <Ionicons
+        name={verified ? 'checkmark-circle' : 'alert-circle-outline'}
+        size={13}
+        color={verified ? colors.green : '#D98E04'}
+      />
+      <Text style={[s.badgeText, { color: verified ? colors.green : '#D98E04' }]}>
+        {verified ? 'Verified' : 'Estimated'}
+      </Text>
+    </View>
+  );
+}
 export function EmptyState({ icon = 'bus-outline', title, body }) {
   return (
     <View style={s.empty}>
@@ -146,6 +160,8 @@ const s = StyleSheet.create({
   chipTextActive: { color: '#fff' },
   pill: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
   pillText: { fontSize: 12, fontWeight: '700' },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
+  badgeText: { fontSize: 12, fontWeight: '700' },
   empty: { alignItems: 'center', padding: 32, gap: 8 },
   emptyTitle: { fontSize: 17, fontWeight: '700', color: colors.text, textAlign: 'center' },
   emptyBody: { fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 20 },
