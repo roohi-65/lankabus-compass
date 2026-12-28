@@ -120,7 +120,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
         <DataBadge verified={!!verifiedById[route.id]} />
         <Text style={s.statusText}>
           {verifiedById[route.id]
-            ? `Checked against ${verifiedById[route.id].source} (${verifiedById[route.id].checked}).`
+            ? `${verifiedById[route.id].source} Checked on ${verifiedById[route.id].checked}.`
             : 'Fare and times are estimated and may differ. Please confirm with the conductor or SLTB/NTC before travelling.'}
         </Text>
       </View>

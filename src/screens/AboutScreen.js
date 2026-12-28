@@ -38,8 +38,9 @@ export default function AboutScreen() {
           in both directions on the same timetable.
         </Text>
         <Text style={s.text}>
-          Routes marked Verified were checked against an official source ({verifiedCount} so far). Everything else is
-          marked Estimated. Always confirm with the conductor before travelling.
+          Routes marked Fare verified have a fare and route number that match NTC's published list ({verifiedCount} so
+          far). Their times and some stops are still estimates. Everything else is marked Estimated. Always confirm
+          with the conductor before travelling.
         </Text>
       </Block>
 
