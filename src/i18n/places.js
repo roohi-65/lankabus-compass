@@ -90,3 +90,4 @@ export const placeNames = {
   'Mannar': { si: 'මන්නාරම', ta: 'மன்னார்' },
   'Mullaitivu': { si: 'මුලතිව්', ta: 'முல்லைத்தீவு' },
   'Trincomalee': { si: 'ත්‍රිකුණාමලය', ta: 'திருகோணமலை' },
+}
