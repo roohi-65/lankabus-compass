@@ -5,10 +5,12 @@ import StopRow from '../components/StopRow';
 import { stops, provinces } from '../data';
 import { matchStop } from '../utils/search';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../i18n/LanguageContext';
 import { colors } from '../theme';
 
 export default function StopsScreen({ navigation }) {
   const { addRecent } = useApp();
+  const { t, placeName } = useLang();
   const [query, setQuery] = useState('');
   const [province, setProvince] = useState('All provinces');
 
@@ -30,7 +32,12 @@ export default function StopsScreen({ navigation }) {
         <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
           <SearchBar value={query} onChangeText={setQuery} placeholder="Search stops or districts" />
         </View>
-        <FilterChips options={['All provinces', ...provinces]} value={province} onChange={setProvince} />
+        <FilterChips
+          options={['All provinces', ...provinces]}
+          value={province}
+          onChange={setProvince}
+          labelFor={(o) => (o === 'All provinces' ? t('filter.allProvinces') : placeName(o))}
+        />
         <Text style={s.count}>
           {total} {total === 1 ? 'stop' : 'stops'} in {sections.length} {sections.length === 1 ? 'district' : 'districts'}
         </Text>
@@ -43,7 +50,7 @@ export default function StopsScreen({ navigation }) {
         contentContainerStyle={{ paddingBottom: 24 }}
         renderSectionHeader={({ section }) => (
           <View style={s.header}>
-            <Text style={s.headerText}>{section.title}</Text>
+            <Text style={s.headerText}>{placeName(section.title)}</Text>
           </View>
         )}
         renderItem={({ item }) => (

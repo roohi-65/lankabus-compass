@@ -4,17 +4,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme';
 import { routesByStop } from '../data';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../i18n/LanguageContext';
 
 export default function StopRow({ stop, onPress, showProvince }) {
   const { isFavorite } = useApp();
+  const { t, placeName } = useLang();
   const count = (routesByStop[stop.id] || []).length;
   return (
     <Pressable onPress={onPress} style={s.row}>
       <Ionicons name="location" size={20} color={colors.maroon} />
       <View style={s.main}>
-        <Text style={s.name}>{stop.name}</Text>
+        <Text style={s.name}>{placeName(stop.name)}</Text>
         <Text style={s.sub}>
-          {showProvince ? `${stop.district}, ${stop.province} Province` : `${count} ${count === 1 ? 'route' : 'routes'}`}
+          {showProvince ? t('place.districtProvince', { d: placeName(stop.district), p: placeName(stop.province) }) : `${count} ${count === 1 ? 'route' : 'routes'}`}
         </Text>
       </View>
       {isFavorite('stop', stop.id) && <Ionicons name="heart" size={16} color={colors.maroon} />}

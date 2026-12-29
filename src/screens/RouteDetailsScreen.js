@@ -5,6 +5,7 @@ import { RoutePlate, Pill, SectionTitle, HeartButton, DataBadge } from '../compo
 import { routesById, stopsById, verifiedById } from '../data';
 import { FEEDBACK_EMAIL } from '../config';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../i18n/LanguageContext';
 import { fmtClock, fmtDuration, stopOffset, toMin, useNow, whenLabel, nextTimesAtStop } from '../utils/time';
 import { colors, radius } from '../theme';
 
@@ -12,6 +13,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
   const route = routesById[nav.params.routeId];
   const now = useNow();
   const { isFavorite, toggleFavorite, getNote, setNote } = useApp();
+  const { placeName, routeName } = useLang();
   const [showAll, setShowAll] = useState(false);
   const [note, setNoteText] = useState(getNote('route', route.id));
   const fav = isFavorite('route', route.id);
@@ -38,7 +40,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
     <ScrollView style={s.screen} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={s.head}>
         <RoutePlate number={route.number} size="lg" />
-        <Text style={s.name}>{route.name}</Text>
+        <Text style={s.name}>{routeName(route)}</Text>
         <View style={s.headMeta}>
           <Pill text={route.type} color="#fff" />
           <Text style={s.operator}>{route.operator}</Text>
@@ -56,7 +58,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
       </View>
 
       <View style={s.nextBox}>
-        <Text style={s.nextLabel}>Next bus from {origin.name}</Text>
+        <Text style={s.nextLabel}>Next bus from {placeName(origin.name)}</Text>
         <Text style={s.nextValue}>{next ? `${fmtClock(next)}  (${whenLabel(next, now)})` : 'No more buses'}</Text>
       </View>
 
@@ -76,7 +78,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
                 {!last && <View style={s.line} />}
               </View>
               <View style={s.stopText}>
-                <Text style={s.stopName}>{st.name}</Text>
+                <Text style={s.stopName}>{placeName(st.name)}</Text>
                 <Text style={s.stopSub}>
                   {i === 0 ? 'Starts here' : `About ${fmtDuration(stopOffset(route, i))} after departure`}
                 </Text>
@@ -88,7 +90,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
       </View>
 
       <SectionTitle action={showAll ? 'Show upcoming' : 'Full timetable'} onAction={() => setShowAll(!showAll)}>
-        Departures from {origin.name}
+        Departures from {placeName(origin.name)}
       </SectionTitle>
       <View style={s.times}>
         {timetable.length === 0 ? (

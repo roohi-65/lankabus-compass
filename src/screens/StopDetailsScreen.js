@@ -5,6 +5,7 @@ import { SectionTitle, HeartButton, RoutePlate } from '../components/ui';
 import RouteCard from '../components/RouteCard';
 import { stopsById, routesByStop } from '../data';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../i18n/LanguageContext';
 import { fmtClock, nextTimesAtStop, useNow, whenLabel } from '../utils/time';
 import { colors, radius } from '../theme';
 
@@ -12,6 +13,7 @@ export default function StopDetailsScreen({ route: nav, navigation }) {
   const stop = stopsById[nav.params.stopId];
   const now = useNow();
   const { isFavorite, toggleFavorite, getNote, setNote, setTrip, addRecent } = useApp();
+  const { t, placeName } = useLang();
   const [note, setNoteText] = useState(getNote('stop', stop.id));
   const fav = isFavorite('stop', stop.id);
   const serving = routesByStop[stop.id] || [];
@@ -32,9 +34,9 @@ export default function StopDetailsScreen({ route: nav, navigation }) {
     <ScrollView style={s.screen} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={s.head}>
         <Ionicons name="location" size={30} color={colors.plate} />
-        <Text style={s.name}>{stop.name}</Text>
+        <Text style={s.name}>{placeName(stop.name)}</Text>
         <Text style={s.sub}>
-          {stop.district} District, {stop.province} Province
+          {t('place.districtProvince', { d: placeName(stop.district), p: placeName(stop.province) })}
         </Text>
         <Text style={s.coords}>
           {stop.lat.toFixed(4)}° N, {stop.lng.toFixed(4)}° E
@@ -58,8 +60,8 @@ export default function StopDetailsScreen({ route: nav, navigation }) {
       {serving.map(({ route, index }) => {
         const last = route.stops.length - 1;
         const dirs = [];
-        if (index < last) dirs.push({ to: stopsById[route.stops[last]].name, reverse: false });
-        if (index > 0) dirs.push({ to: stopsById[route.stops[0]].name, reverse: true });
+        if (index < last) dirs.push({ to: placeName(stopsById[route.stops[last]].name), reverse: false });
+        if (index > 0) dirs.push({ to: placeName(stopsById[route.stops[0]].name), reverse: true });
         return (
           <RouteCard
             key={route.id}

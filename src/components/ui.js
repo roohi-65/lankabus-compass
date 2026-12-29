@@ -37,7 +37,7 @@ export function SearchBar({ value, onChangeText, placeholder, onDark }) {
   );
 }
 
-export function FilterChips({ options, value, onChange }) {
+export function FilterChips({ options, value, onChange, labelFor }) {
   return (
     <ScrollView
       horizontal
@@ -53,7 +53,7 @@ export function FilterChips({ options, value, onChange }) {
             onPress={() => onChange(opt)}
             style={[s.chip, active && s.chipActive]}
           >
-            <Text style={[s.chipText, active && s.chipTextActive]}>{opt}</Text>
+            <Text style={[s.chipText, active && s.chipTextActive]}>{labelFor ? labelFor(opt) : opt}</Text>
           </Pressable>
         );
       })}

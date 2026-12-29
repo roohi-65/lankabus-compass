@@ -1,14 +1,19 @@
 import { routes, stops, stopsById, routesByStop } from '../data';
+import { placeNames } from '../i18n/places';
 
 const norm = (s) => s.toLowerCase().trim();
+
+// true when the query appears in the English, Sinhala or Tamil version of a place name
+const nameHit = (english, query) => {
+  const p = placeNames[english];
+  return [english, p && p.si, p && p.ta].some((n) => n && norm(n).includes(query));
+};
 
 export const matchStop = (stop, q) => {
   const query = norm(q);
   if (!query) return true;
   return (
-    norm(stop.name).includes(query) ||
-    norm(stop.district).includes(query) ||
-    norm(stop.province).includes(query)
+    nameHit(stop.name, query) || nameHit(stop.district, query) || nameHit(stop.province, query)
   );
 };
 
@@ -16,7 +21,7 @@ export const matchRoute = (route, q) => {
   const query = norm(q);
   if (!query) return true;
   if (norm(route.number) === query || norm(route.name).includes(query)) return true;
-  return route.stops.some((id) => norm(stopsById[id].name).includes(query));
+  return route.stops.some((id) => nameHit(stopsById[id].name, query));
 };
 
 export function findTrips(fromId, toId) {

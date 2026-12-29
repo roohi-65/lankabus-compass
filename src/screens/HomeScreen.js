@@ -8,6 +8,8 @@ import StopRow from '../components/StopRow';
 import { routes, stops, routesById, stopsById, districtCount } from '../data';
 import { searchAll } from '../utils/search';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../i18n/LanguageContext';
+import LanguagePicker from '../components/LanguagePicker';
 import { colors, radius } from '../theme';
 
 const POPULAR = [
@@ -23,6 +25,7 @@ const POPULAR = [
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { recents, addRecent, clearRecents, favorites } = useApp();
+  const { t, placeName, routeName } = useLang();
   const [query, setQuery] = useState('');
   const results = useMemo(() => (query.trim() ? searchAll(query) : null), [query]);
 
@@ -36,14 +39,14 @@ export default function HomeScreen({ navigation }) {
   };
 
   const tiles = [
-    { label: 'Routes', sub: `${routes.length} routes`, icon: 'bus', go: () => navigation.navigate('Routes') },
-    { label: 'Stops', sub: `${stops.length} stops`, icon: 'location', go: () => navigation.navigate('Stops') },
-    { label: 'Trip Finder', sub: 'From A to B', icon: 'swap-horizontal', go: () => navigation.navigate('Trip') },
-    { label: 'Near me', sub: 'Find stops by GPS', icon: 'locate', go: () => navigation.navigate('Nearby') },
-    { label: 'Book a seat', sub: 'Official services', icon: 'ticket', go: () => navigation.navigate('Booking') },
+    { label: t('home.tileRoutes'), sub: t('home.tileRoutesSub', { n: routes.length }), icon: 'bus', go: () => navigation.navigate('Routes') },
+    { label: t('home.tileStops'), sub: t('home.tileStopsSub', { n: stops.length }), icon: 'location', go: () => navigation.navigate('Stops') },
+    { label: t('home.tileTrip'), sub: t('home.tileTripSub'), icon: 'swap-horizontal', go: () => navigation.navigate('Trip') },
+    { label: t('home.tileNear'), sub: t('home.tileNearSub'), icon: 'locate', go: () => navigation.navigate('Nearby') },
+    { label: t('home.tileBook'), sub: t('home.tileBookSub'), icon: 'ticket', go: () => navigation.navigate('Booking') },
     {
-      label: 'Saved',
-      sub: `${favorites.routes.length + favorites.stops.length} saved`,
+      label: t('home.tileSaved'),
+      sub: t('home.tileSavedSub', { n: favorites.routes.length + favorites.stops.length }),
       icon: 'bookmark',
       go: () => navigation.navigate('Saved'),
     },
@@ -52,38 +55,36 @@ export default function HomeScreen({ navigation }) {
   return (
     <ScrollView style={s.screen} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
       <View style={[s.hero, { paddingTop: insets.top + 16 }]}>
-                <View style={s.userRow}>
-          <Text style={s.hello}>Offline bus guide</Text>
+        <View style={s.userRow}>
+          <LanguagePicker />
           <Pressable onPress={() => navigation.navigate('About')} hitSlop={10} style={s.logout}>
             <Ionicons name="information-circle-outline" size={20} color="#fff" />
-            <Text style={s.logoutText}>About</Text>
+            <Text style={s.logoutText}>{t('home.about')}</Text>
           </Pressable>
         </View>
-
         <View style={s.brand}>
           <Image source={require('../../assets/icon.png')} style={s.logo} />
           <View style={{ flex: 1 }}>
             <Text style={s.title}>LankaBus Compass</Text>
-            <Text style={s.tagline}>Bus routes across all {districtCount} districts. Works offline.</Text>
+            <Text style={s.tagline}>{t('home.tagline', { n: districtCount })}</Text>
           </View>
         </View>
-
         <View style={{ marginTop: 18 }}>
-          <SearchBar onDark value={query} onChangeText={setQuery} placeholder="Search a route number, town or stop" />
+          <SearchBar onDark value={query} onChangeText={setQuery} placeholder={t('home.search')} />
         </View>
       </View>
 
       {results ? (
         <View>
-          <SectionTitle>Routes</SectionTitle>
+          <SectionTitle>{t('home.sectionRoutes')}</SectionTitle>
           {results.routes.length === 0 ? (
-            <Text style={s.none}>No routes match "{query}"</Text>
+            <Text style={s.none}>{t('home.noRoutes', { q: query })}</Text>
           ) : (
             results.routes.map((r) => <RouteCard key={r.id} route={r} onPress={() => openRoute(r.id)} />)
           )}
-          <SectionTitle>Stops</SectionTitle>
+          <SectionTitle>{t('home.sectionStops')}</SectionTitle>
           {results.stops.length === 0 ? (
-            <Text style={s.none}>No stops match "{query}"</Text>
+            <Text style={s.none}>{t('home.noStops', { q: query })}</Text>
           ) : (
             <View style={s.listBox}>
               {results.stops.map((st) => (
@@ -95,19 +96,19 @@ export default function HomeScreen({ navigation }) {
       ) : (
         <View>
           <View style={s.tiles}>
-            {tiles.map((t) => (
-              <Pressable key={t.label} style={s.tile} onPress={t.go}>
-                <Ionicons name={t.icon} size={26} color={colors.maroon} />
-                <Text style={s.tileLabel}>{t.label}</Text>
-                <Text style={s.tileSub}>{t.sub}</Text>
+            {tiles.map((tile) => (
+              <Pressable key={tile.icon} style={s.tile} onPress={tile.go}>
+                <Ionicons name={tile.icon} size={26} color={colors.maroon} />
+                <Text style={s.tileLabel}>{tile.label}</Text>
+                <Text style={s.tileSub}>{tile.sub}</Text>
               </Pressable>
             ))}
           </View>
 
           {recents.length > 0 && (
             <View>
-              <SectionTitle action="Clear" onAction={clearRecents}>
-                Recently viewed
+              <SectionTitle action={t('home.clear')} onAction={clearRecents}>
+                {t('home.recent')}
               </SectionTitle>
               <View style={s.listBox}>
                 {recents.slice(0, 5).map((item) =>
@@ -115,13 +116,13 @@ export default function HomeScreen({ navigation }) {
                     <Pressable key={`r${item.id}`} style={s.recent} onPress={() => openRoute(item.id)}>
                       <Ionicons name="bus-outline" size={18} color={colors.muted} />
                       <Text style={s.recentText}>
-                        {routesById[item.id].number}  {routesById[item.id].name}
+                        {routesById[item.id].number}  {routeName(routesById[item.id])}
                       </Text>
                     </Pressable>
                   ) : (
                     <Pressable key={`s${item.id}`} style={s.recent} onPress={() => openStop(item.id)}>
                       <Ionicons name="location-outline" size={18} color={colors.muted} />
-                      <Text style={s.recentText}>{stopsById[item.id].name}</Text>
+                      <Text style={s.recentText}>{placeName(stopsById[item.id].name)}</Text>
                     </Pressable>
                   )
                 )}
@@ -129,7 +130,7 @@ export default function HomeScreen({ navigation }) {
             </View>
           )}
 
-          <SectionTitle>Popular routes</SectionTitle>
+          <SectionTitle>{t('home.popular')}</SectionTitle>
           {POPULAR.map((r) => (
             <RouteCard key={r.id} route={r} onPress={() => openRoute(r.id)} />
           ))}
@@ -143,13 +144,12 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   hero: { backgroundColor: colors.ink, paddingHorizontal: 16, paddingBottom: 20, overflow: 'hidden' },
   userRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  hello: { color: colors.plate, fontWeight: '800', fontSize: 15 },
   logout: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   logoutText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   logo: { width: 64, height: 64, borderRadius: 16, borderWidth: 2, borderColor: colors.plate },
-  title: { color: '#fff', fontSize: 26, fontWeight: '900' },
-  tagline: { color: '#B8C7D6', fontSize: 14, marginTop: 2 },
+  title: { color: '#fff', fontSize: 30, fontWeight: '900', letterSpacing: 0.3 },
+  tagline: { color: '#B8C7D6', fontSize: 15, marginTop: 4, maxWidth: 260 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, paddingBottom: 0 },
   tile: {
     width: '48%',

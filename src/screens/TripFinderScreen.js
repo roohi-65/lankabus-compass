@@ -6,16 +6,18 @@ import RouteCard from '../components/RouteCard';
 import { stopsById } from '../data';
 import { findTrips } from '../utils/search';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../i18n/LanguageContext';
 import { fmtClock, fmtDuration, legDuration, legFare, nextTimesAtStop, useNow, whenLabel } from '../utils/time';
 import { colors, radius } from '../theme';
 
 function StopPickRow({ icon, label, stop, onPress }) {
+  const { placeName } = useLang();
   return (
     <Pressable style={s.pick} onPress={onPress}>
       <Ionicons name={icon} size={20} color={colors.maroon} />
       <View style={{ flex: 1 }}>
         <Text style={s.pickLabel}>{label}</Text>
-        <Text style={[s.pickValue, !stop && { color: colors.faint }]}>{stop ? stop.name : 'Choose a stop'}</Text>
+        <Text style={[s.pickValue, !stop && { color: colors.faint }]}>{stop ? placeName(stop.name) : 'Choose a stop'}</Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.faint} />
     </Pressable>
