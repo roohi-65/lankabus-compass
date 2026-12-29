@@ -5,17 +5,19 @@ import { RoutePlate, Pill } from './ui';
 import { colors, radius } from '../theme';
 import { fmtDuration } from '../utils/time';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../i18n/LanguageContext';
 import { isVerified } from '../data';
 
 export default function RouteCard({ route, onPress, footer }) {
   const { isFavorite } = useApp();
+  const { routeName } = useLang();
   return (
     <Pressable onPress={onPress} style={s.card}>
       <View style={s.top}>
         <RoutePlate number={route.number} />
         <View style={s.main}>
           <Text style={s.name} numberOfLines={2}>
-            {route.name}
+            {routeName(route)}
           </Text>
           <View style={s.meta}>
             {isVerified(route.id) && <Ionicons name="checkmark-circle" size={16} color={colors.green} />}

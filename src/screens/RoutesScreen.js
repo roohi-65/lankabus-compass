@@ -5,6 +5,7 @@ import RouteCard from '../components/RouteCard';
 import { routes, routeTypes, provinces, stopsById } from '../data';
 import { matchRoute } from '../utils/search';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../i18n/LanguageContext';
 import { colors } from '../theme';
 
 const FARES = {
@@ -16,6 +17,7 @@ const FARES = {
 
 export default function RoutesScreen({ navigation }) {
   const { addRecent } = useApp();
+  const { t, placeName } = useLang();
   const [query, setQuery] = useState('');
   const [type, setType] = useState('All types');
   const [province, setProvince] = useState('All provinces');
@@ -41,7 +43,12 @@ export default function RoutesScreen({ navigation }) {
         </View>
         <FilterChips options={['All types', ...routeTypes]} value={type} onChange={setType} />
         <FilterChips options={Object.keys(FARES)} value={fare} onChange={setFare} />
-        <FilterChips options={['All provinces', ...provinces]} value={province} onChange={setProvince} />
+        <FilterChips
+          options={['All provinces', ...provinces]}
+          value={province}
+          onChange={setProvince}
+          labelFor={(o) => (o === 'All provinces' ? t('filter.allProvinces') : placeName(o))}
+        />
         <Text style={s.count}>
           {data.length} {data.length === 1 ? 'route' : 'routes'} found
         </Text>

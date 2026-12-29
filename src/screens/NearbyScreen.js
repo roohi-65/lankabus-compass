@@ -5,10 +5,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { stops } from '../data';
 import { nearestStops, compassWord, fmtDistance } from '../utils/geo';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../i18n/LanguageContext';
 import { colors, radius } from '../theme';
 
 export default function NearbyScreen({ navigation }) {
   const { setTrip, addRecent } = useApp();
+  const { placeName } = useLang();
   const [status, setStatus] = useState('idle'); // idle | loading | denied | error | ready
   const [accuracy, setAccuracy] = useState(null);
   const [results, setResults] = useState([]);
@@ -89,7 +91,7 @@ export default function NearbyScreen({ navigation }) {
               >
                 <Ionicons name="location" size={22} color={colors.maroon} />
                 <View style={{ flex: 1 }}>
-                  <Text style={s.name}>{stop.name}</Text>
+                  <Text style={s.name}>{placeName(stop.name)}</Text>
                   <Text style={s.sub}>
                     {fmtDistance(km)} to the {compassWord(bearing)}, {stop.district} District
                   </Text>

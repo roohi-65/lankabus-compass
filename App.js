@@ -7,7 +7,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import SplashView from './src/components/SplashView';
 import { AppProvider, useApp } from './src/context/AppContext';
+import { LanguageProvider, useLang } from './src/i18n/LanguageContext';
 import AboutScreen from './src/screens/AboutScreen';
+import NearbyScreen from './src/screens/NearbyScreen';
+import BookingScreen from './src/screens/BookingScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import RoutesScreen from './src/screens/RoutesScreen';
 import RouteDetailsScreen from './src/screens/RouteDetailsScreen';
@@ -17,8 +20,7 @@ import TripFinderScreen from './src/screens/TripFinderScreen';
 import StopPickerScreen from './src/screens/StopPickerScreen';
 import SavedScreen from './src/screens/SavedScreen';
 import { colors } from './src/theme';
-import NearbyScreen from './src/screens/NearbyScreen';
-import BookingScreen from './src/screens/BookingScreen';
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const headerOptions = {
@@ -30,6 +32,7 @@ const headerOptions = {
 const TAB_ICONS = { Home: 'compass', Routes: 'bus', Stops: 'location', Trip: 'swap-horizontal', Saved: 'bookmark' };
 
 function Tabs() {
+  const { t } = useLang();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -41,40 +44,41 @@ function Tabs() {
         tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />,
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
-      <Tab.Screen name="Routes" component={RoutesScreen} options={{ title: 'Bus routes' }} />
-      <Tab.Screen name="Stops" component={StopsScreen} options={{ title: 'Bus stops' }} />
-      <Tab.Screen name="Trip" component={TripFinderScreen} options={{ title: 'Trip finder' }} />
-      <Tab.Screen name="Saved" component={SavedScreen} options={{ title: 'Saved' }} />
+      <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false, tabBarLabel: t('tab.home') }} />
+      <Tab.Screen name="Routes" component={RoutesScreen} options={{ title: t('header.routes'), tabBarLabel: t('tab.routes') }} />
+      <Tab.Screen name="Stops" component={StopsScreen} options={{ title: t('header.stops'), tabBarLabel: t('tab.stops') }} />
+      <Tab.Screen name="Trip" component={TripFinderScreen} options={{ title: t('header.trip'), tabBarLabel: t('tab.trip') }} />
+      <Tab.Screen name="Saved" component={SavedScreen} options={{ title: t('header.saved'), tabBarLabel: t('tab.saved') }} />
     </Tab.Navigator>
   );
 }
 
 function Root() {
   const { ready } = useApp();
+  const { t, ready: langReady } = useLang();
   const [minDone, setMinDone] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setMinDone(true), 2500);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setMinDone(true), 2500);
+    return () => clearTimeout(timer);
   }, []);
 
-  if (!ready || !minDone) return <SplashView />;
+  if (!ready || !langReady || !minDone) return <SplashView />;
 
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={headerOptions}>
         <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
-        <Stack.Screen name="RouteDetails" component={RouteDetailsScreen} options={{ title: 'Route' }} />
-        <Stack.Screen name="StopDetails" component={StopDetailsScreen} options={{ title: 'Stop' }} />
-                <Stack.Screen name="Nearby" component={NearbyScreen} options={{ title: 'Near me' }} />
-        <Stack.Screen name="Booking" component={BookingScreen} options={{ title: 'Reserve a seat' }} />
-        <Stack.Screen name="About" component={AboutScreen} options={{ title: 'About' }} />
+        <Stack.Screen name="RouteDetails" component={RouteDetailsScreen} options={{ title: t('header.route') }} />
+        <Stack.Screen name="StopDetails" component={StopDetailsScreen} options={{ title: t('header.stop') }} />
+        <Stack.Screen name="Nearby" component={NearbyScreen} options={{ title: t('header.nearby') }} />
+        <Stack.Screen name="Booking" component={BookingScreen} options={{ title: t('header.booking') }} />
+        <Stack.Screen name="About" component={AboutScreen} options={{ title: t('header.about') }} />
         <Stack.Screen
           name="StopPicker"
           component={StopPickerScreen}
           options={({ route }) => ({
-            title: route.params.field === 'fromId' ? 'Choose starting stop' : 'Choose destination',
+            title: route.params.field === 'fromId' ? t('header.pickFrom') : t('header.pickTo'),
             presentation: 'modal',
           })}
         />
@@ -86,10 +90,12 @@ function Root() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AppProvider>
-        <StatusBar style="light" />
-        <Root />
-      </AppProvider>
+      <LanguageProvider>
+        <AppProvider>
+          <StatusBar style="light" />
+          <Root />
+        </AppProvider>
+      </LanguageProvider>
     </SafeAreaProvider>
   );
 }
