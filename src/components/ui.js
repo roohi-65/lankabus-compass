@@ -1,8 +1,10 @@
 import React from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLang } from '../i18n/LanguageContext';
 import { colors, radius, typeColors } from '../theme';
 
+// The yellow route-number plate is the app's signature element.
 export function RoutePlate({ number, size = 'md' }) {
   const big = size === 'lg';
   return (
@@ -61,16 +63,19 @@ export function FilterChips({ options, value, onChange, labelFor }) {
   );
 }
 
-export function Pill({ text, color }) {
+export function Pill({ text, color, label }) {
   const c = color || typeColors[text] || colors.muted;
   return (
     <View style={[s.pill, { borderColor: c }]}>
-      <Text style={[s.pillText, { color: c }]}>{text}</Text>
+      <Text style={[s.pillText, { color: c }]}>{label || text}</Text>
     </View>
   );
 }
+
+
 // Shows whether a route's data was checked against an official source.
 export function DataBadge({ verified }) {
+  const { t } = useLang();
   return (
     <View style={[s.badge, { borderColor: verified ? colors.green : '#D98E04' }]}>
       <Ionicons
@@ -79,11 +84,12 @@ export function DataBadge({ verified }) {
         color={verified ? colors.green : '#D98E04'}
       />
       <Text style={[s.badgeText, { color: verified ? colors.green : '#D98E04' }]}>
-                {verified ? 'Fare verified' : 'Estimated'}
+        {t(verified ? 'badge.verified' : 'badge.estimated')}
       </Text>
     </View>
   );
 }
+
 export function EmptyState({ icon = 'bus-outline', title, body }) {
   return (
     <View style={s.empty}>

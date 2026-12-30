@@ -57,12 +57,13 @@ export function nextTimesAtStop(route, index, now, count = 3, reverse = false) {
   return all.filter((t) => t >= now).slice(0, count);
 }
 
-// "in 12 min", "3:40 PM", or "tomorrow 5:10 AM"
-export function whenLabel(min, now) {
+// "in 12 min", "3:40 PM", or "tomorrow 5:10 AM". Pass `t` to translate the words.
+export function whenLabel(min, now, t) {
   const diff = min - now;
-  if (diff < 1) return 'now';
-  if (diff < 60) return `in ${diff} min`;
-  return min >= 1440 ? `tomorrow ${fmtClock(min)}` : fmtClock(min);
+  if (diff < 1) return t ? t('time.now') : 'now';
+  if (diff < 60) return t ? t('time.inMin', { n: diff }) : `in ${diff} min`;
+  if (min >= 1440) return t ? t('time.tomorrow', { time: fmtClock(min) }) : `tomorrow ${fmtClock(min)}`;
+  return fmtClock(min);
 }
 
 // Share of the route's fare/time for a partial ride between two stop indexes (either direction).
