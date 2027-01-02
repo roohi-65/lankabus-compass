@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useState } from 'react';
-import { View, Text, ScrollView, Pressable,Linking, TextInput, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Pressable, TextInput, Linking, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { RoutePlate, Pill, SectionTitle, HeartButton, DataBadge } from '../components/ui';
+import { RoutePlate, SectionTitle, HeartButton, DataBadge } from '../components/ui';
 import { routesById, stopsById, verifiedById } from '../data';
 import { FEEDBACK_EMAIL } from '../config';
 import { useApp } from '../context/AppContext';
@@ -13,17 +13,17 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
   const route = routesById[nav.params.routeId];
   const now = useNow();
   const { isFavorite, toggleFavorite, getNote, setNote } = useApp();
-  const { placeName, routeName } = useLang();
+  const { placeName, routeName, t } = useLang();
   const [showAll, setShowAll] = useState(false);
   const [note, setNoteText] = useState(getNote('route', route.id));
   const fav = isFavorite('route', route.id);
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: `Route ${route.number}`,
+      title: t('route.title', { n: route.number }),
       headerRight: () => <HeartButton light active={fav} onPress={() => toggleFavorite('route', route.id)} />,
     });
-  }, [navigation, fav, route.id]);
+  }, [navigation, fav, route.id, t]);
 
   const origin = stopsById[route.stops[0]];
   const next = nextTimesAtStop(route, 0, now, 1)[0];
@@ -31,9 +31,9 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
   const timetable = showAll ? route.departures : upcoming.slice(0, 8);
 
   const facts = [
-    { icon: 'cash-outline', label: 'Fare', value: `Rs ${route.fare}` },
-    { icon: 'time-outline', label: 'Journey', value: fmtDuration(route.durationMin) },
-    { icon: 'navigate-outline', label: 'Distance', value: `${route.distanceKm} km` },
+    { icon: 'cash-outline', label: t('route.fare'), value: t('common.money', { n: route.fare }) },
+    { icon: 'time-outline', label: t('route.journey'), value: fmtDuration(route.durationMin) },
+    { icon: 'navigate-outline', label: t('route.distance'), value: `${route.distanceKm} km` },
   ];
 
   return (
@@ -42,7 +42,6 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
         <RoutePlate number={route.number} size="lg" />
         <Text style={s.name}>{routeName(route)}</Text>
         <View style={s.headMeta}>
-          <Pill text={route.type} color="#fff" />
           <Text style={s.operator}>{route.operator}</Text>
         </View>
       </View>
@@ -57,19 +56,21 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
         ))}
       </View>
 
+      <Text style={s.otherFares}>{t('route.otherFares', { semi: route.fareSemi, ac: route.fareAC })}</Text>
+
       <View style={s.nextBox}>
-        <Text style={s.nextLabel}>Next bus from {placeName(origin.name)}</Text>
-        <Text style={s.nextValue}>{next ? `${fmtClock(next)}  (${whenLabel(next, now)})` : 'No more buses'}</Text>
+        <Text style={s.nextLabel}>{t('route.nextFrom', { name: placeName(origin.name) })}</Text>
+        <Text style={s.nextValue}>{next ? `${fmtClock(next)}  (${whenLabel(next, now, t)})` : t(route.departures.length ? 'route.noMore' : 'route.noTimetable')}</Text>
       </View>
 
-      <SectionTitle>Stops in order</SectionTitle>
+      <SectionTitle>{t('route.stopsInOrder')}</SectionTitle>
       <View style={s.timeline}>
         {route.stops.map((id, i) => {
           const st = stopsById[id];
           const last = i === route.stops.length - 1;
           return (
             <Pressable
-              key={id}
+              key={`${id}-${i}`}
               style={s.stopRow}
               onPress={() => navigation.navigate('StopDetails', { stopId: id })}
             >
@@ -80,7 +81,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
               <View style={s.stopText}>
                 <Text style={s.stopName}>{placeName(st.name)}</Text>
                 <Text style={s.stopSub}>
-                  {i === 0 ? 'Starts here' : `About ${fmtDuration(stopOffset(route, i))} after departure`}
+                  {i === 0 ? t('route.startsHere') : t('route.after', { d: fmtDuration(stopOffset(route, i)) })}
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={16} color={colors.faint} />
@@ -89,12 +90,12 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
         })}
       </View>
 
-      <SectionTitle action={showAll ? 'Show upcoming' : 'Full timetable'} onAction={() => setShowAll(!showAll)}>
-        Departures from {placeName(origin.name)}
+      <SectionTitle action={t(showAll ? 'route.showUpcoming' : 'route.fullTimetable')} onAction={() => setShowAll(!showAll)}>
+        {t('route.departuresFrom', { name: placeName(origin.name) })}
       </SectionTitle>
       <View style={s.times}>
         {timetable.length === 0 ? (
-          <Text style={s.hint}>No more departures today. Tap Full timetable to see all times.</Text>
+          <Text style={s.hint}>{t(route.departures.length ? 'route.noMoreToday' : 'route.noTimetable')}</Text>
         ) : (
           timetable.map((d) => (
             <View key={d} style={[s.time, toMin(d) === (upcoming[0] && toMin(upcoming[0])) && s.timeNext]}>
@@ -105,30 +106,32 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
           ))
         )}
       </View>
+
       {route.distanceKm >= 100 && (
         <Pressable style={s.reserve} onPress={() => navigation.navigate('Booking', { routeId: route.id })}>
           <Ionicons name="ticket-outline" size={20} color={colors.ink} />
-          <Text style={s.reserveText}>How to reserve a seat</Text>
+          <Text style={s.reserveText}>{t('route.reserve')}</Text>
         </Pressable>
       )}
-      <SectionTitle>My note</SectionTitle>
+
+      <SectionTitle>{t('route.myNote')}</SectionTitle>
       <View style={{ paddingHorizontal: 16 }}>
         <TextInput
           style={s.note}
           value={note}
           onChangeText={setNoteText}
           onEndEditing={() => setNote('route', route.id, note)}
-          placeholder="Add a note, for example where to board"
+          placeholder={t('route.notePlaceholder')}
           placeholderTextColor={colors.faint}
           multiline
         />
       </View>
-            <View style={s.status}>
+      <View style={s.status}>
         <DataBadge verified={!!verifiedById[route.id]} />
         <Text style={s.statusText}>
           {verifiedById[route.id]
-            ? `${verifiedById[route.id].source} Checked on ${verifiedById[route.id].checked}.`
-            : 'Fare and times are estimated and may differ. Please confirm with the conductor or SLTB/NTC before travelling.'}
+            ? t('route.verifiedNote', { date: verifiedById[route.id].checked })
+            : t('route.estimatedNote')}
         </Text>
       </View>
       <Pressable
@@ -140,7 +143,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
         }
       >
         <Ionicons name="flag-outline" size={18} color={colors.maroon} />
-        <Text style={s.reportText}>Report wrong information</Text>
+        <Text style={s.reportText}>{t('route.report')}</Text>
       </Pressable>
     </ScrollView>
   );
@@ -156,6 +159,7 @@ const s = StyleSheet.create({
   fact: { flex: 1, alignItems: 'center', paddingVertical: 14, gap: 2 },
   factValue: { fontSize: 17, fontWeight: '800', color: colors.text },
   factLabel: { fontSize: 12, color: colors.muted },
+  otherFares: { fontSize: 13, color: colors.muted, paddingHorizontal: 16, paddingTop: 10 },
   nextBox: {
     margin: 16,
     marginBottom: 0,

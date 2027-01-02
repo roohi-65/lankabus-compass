@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, Image, Linking, StyleSheet } from 'r
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
 import { APP_VERSION, FEEDBACK_EMAIL, REPO_URL } from '../config';
-import { routes, stops, districtCount, verifiedCount } from '../data';
+import { routes, stops, districtCount } from '../data';
 
 function Block({ title, children }) {
   return (
@@ -26,22 +26,25 @@ export default function AboutScreen() {
       <Block title="What it does">
         <Text style={s.text}>
           An offline bus guide for Sri Lanka. Search {routes.length} routes and {stops.length} stops across all{' '}
-          {districtCount} districts, see estimated fares and times, and find journeys between any two stops,
+          {districtCount} districts, see NTC fares and journey times, and find journeys between any two stops,
           including trips with a change.
         </Text>
       </Block>
 
       <Block title="About the data">
         <Text style={s.text}>
-          This is an independent app and is not run by SLTB, NTC or any government body. The data was compiled by
-          hand. Fares come from distance and bus type, times at middle stops are estimated, and buses are assumed to run
-          in both directions on the same timetable.
+          This is an independent app and is not run by SLTB, NTC or any government body. It covers the NTC
+          inter-provincial network; routes that stay inside one province are not included yet. Fares come from the NTC
+          table effective 6 July 2026. Timetables exist only for some routes, times at middle stops are estimated, and
+          some stop positions are approximate.
         </Text>
         <Text style={s.text}>
-          Routes marked Fare verified have a fare and route number that match NTC's published list ({verifiedCount} so
-          far). Their times and some stops are still estimates. Everything else is marked Estimated. Always confirm
-          with the conductor before travelling.
+          Data: Sri Lanka bus network dataset by Kavinda Dewmith, containing data (c) OpenStreetMap contributors,
+          under the Open Database License (ODbL).
         </Text>
+        <Pressable onPress={() => Linking.openURL('https://github.com/kavindadimuthu/sri-lanka-bus-network')}>
+          <Text style={{ color: colors.maroon, fontWeight: '800' }}>View the dataset and licence</Text>
+        </Pressable>
       </Block>
 
       <Block title="Your privacy">

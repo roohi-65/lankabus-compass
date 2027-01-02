@@ -2,47 +2,45 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { SearchBar, FilterChips, EmptyState } from '../components/ui';
 import RouteCard from '../components/RouteCard';
-import { routes, routeTypes, provinces, stopsById } from '../data';
+import { routes, provinces, stopsById } from '../data';
 import { matchRoute } from '../utils/search';
 import { useApp } from '../context/AppContext';
 import { useLang } from '../i18n/LanguageContext';
 import { colors } from '../theme';
 
+// keys are language-independent; the visible label comes from strings.js (fare.any, fare.low ...)
 const FARES = {
-  'Any fare': () => true,
-  'Under Rs 200': (f) => f < 200,
-  'Rs 200 to 500': (f) => f >= 200 && f <= 500,
-  'Over Rs 500': (f) => f > 500,
+  any: () => true,
+  low: (f) => f < 500,
+  mid: (f) => f >= 500 && f <= 1500,
+  high: (f) => f > 1500,
 };
 
 export default function RoutesScreen({ navigation }) {
   const { addRecent } = useApp();
   const { t, placeName } = useLang();
   const [query, setQuery] = useState('');
-  const [type, setType] = useState('All types');
   const [province, setProvince] = useState('All provinces');
-  const [fare, setFare] = useState('Any fare');
+  const [fare, setFare] = useState('any');
 
   const data = useMemo(
     () =>
       routes.filter(
         (r) =>
           matchRoute(r, query) &&
-          (type === 'All types' || r.type === type) &&
           FARES[fare](r.fare) &&
           (province === 'All provinces' || r.stops.some((id) => stopsById[id].province === province))
       ),
-    [query, type, province, fare]
+    [query, province, fare]
   );
 
   return (
     <View style={s.screen}>
       <View style={s.filters}>
         <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-          <SearchBar value={query} onChangeText={setQuery} placeholder="Route number, town or stop" />
+          <SearchBar value={query} onChangeText={setQuery} placeholder={t('routes.search')} />
         </View>
-        <FilterChips options={['All types', ...routeTypes]} value={type} onChange={setType} />
-        <FilterChips options={Object.keys(FARES)} value={fare} onChange={setFare} />
+        <FilterChips options={Object.keys(FARES)} value={fare} onChange={setFare} labelFor={(o) => t(`fare.${o}`)} />
         <FilterChips
           options={['All provinces', ...provinces]}
           value={province}
@@ -50,7 +48,7 @@ export default function RoutesScreen({ navigation }) {
           labelFor={(o) => (o === 'All provinces' ? t('filter.allProvinces') : placeName(o))}
         />
         <Text style={s.count}>
-          {data.length} {data.length === 1 ? 'route' : 'routes'} found
+          {data.length === 1 ? t('routes.foundOne') : t('routes.foundMany', { n: data.length })}
         </Text>
       </View>
       <FlatList
@@ -69,8 +67,8 @@ export default function RoutesScreen({ navigation }) {
         )}
         ListEmptyComponent={
           <EmptyState
-            title="No routes match these filters"
-            body="Clear the search box or choose All types, Any fare or All provinces."
+            title={t('routes.emptyTitle')}
+            body={t('routes.emptyBody')}
           />
         }
       />

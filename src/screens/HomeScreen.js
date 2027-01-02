@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable, Image, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { SearchBar, SectionTitle } from '../components/ui';
+import { SearchBar, SectionTitle, EmptyState } from '../components/ui';
 import RouteCard from '../components/RouteCard';
 import StopRow from '../components/StopRow';
 import { routes, stops, routesById, stopsById, districtCount } from '../data';
@@ -12,15 +12,8 @@ import { useLang } from '../i18n/LanguageContext';
 import LanguagePicker from '../components/LanguagePicker';
 import { colors, radius } from '../theme';
 
-const POPULAR = [
-  'Colombo - Kandy',
-  'Colombo - Matara (Galle Road)',
-  'Colombo - Anuradhapura',
-  'Colombo - Jaffna',
-  'Colombo - Badulla',
-]
-  .map((n) => routes.find((r) => r.name === n))
-  .filter(Boolean);
+// Colombo to Kandy, Matara, Anuradhapura, Jaffna, Akkaraipattu and Badulla
+const POPULAR = ['001', '002', '015', '087', '048-012', '099'].map((id) => routesById[id]).filter(Boolean);
 
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -96,11 +89,11 @@ export default function HomeScreen({ navigation }) {
       ) : (
         <View>
           <View style={s.tiles}>
-            {tiles.map((tile) => (
-              <Pressable key={tile.icon} style={s.tile} onPress={tile.go}>
-                <Ionicons name={tile.icon} size={26} color={colors.maroon} />
-                <Text style={s.tileLabel}>{tile.label}</Text>
-                <Text style={s.tileSub}>{tile.sub}</Text>
+            {tiles.map((t) => (
+              <Pressable key={t.label} style={s.tile} onPress={t.go}>
+                <Ionicons name={t.icon} size={26} color={colors.maroon} />
+                <Text style={s.tileLabel}>{t.label}</Text>
+                <Text style={s.tileSub}>{t.sub}</Text>
               </Pressable>
             ))}
           </View>
@@ -144,6 +137,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   hero: { backgroundColor: colors.ink, paddingHorizontal: 16, paddingBottom: 20, overflow: 'hidden' },
   userRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  hello: { color: colors.plate, fontWeight: '800', fontSize: 15 },
   logout: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   logoutText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 14 },

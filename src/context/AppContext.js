@@ -13,6 +13,7 @@ export function AppProvider({ children }) {
   const [notes, setNotes] = useState({}); // { 'route:R001': 'text' }
   const [trip, setTripState] = useState({ fromId: null, toId: null });
 
+  // Load everything saved on the device once at start-up.
   useEffect(() => {
     (async () => {
       const [f, r, n, t] = await Promise.all([

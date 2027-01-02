@@ -11,13 +11,13 @@ import { fmtClock, fmtDuration, legDuration, legFare, nextTimesAtStop, useNow, w
 import { colors, radius } from '../theme';
 
 function StopPickRow({ icon, label, stop, onPress }) {
-  const { placeName } = useLang();
+  const { placeName, t } = useLang();
   return (
     <Pressable style={s.pick} onPress={onPress}>
       <Ionicons name={icon} size={20} color={colors.maroon} />
       <View style={{ flex: 1 }}>
         <Text style={s.pickLabel}>{label}</Text>
-        <Text style={[s.pickValue, !stop && { color: colors.faint }]}>{stop ? placeName(stop.name) : 'Choose a stop'}</Text>
+        <Text style={[s.pickValue, !stop && { color: colors.faint }]}>{stop ? placeName(stop.name) : t('trip.choose')}</Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.faint} />
     </Pressable>
@@ -25,22 +25,25 @@ function StopPickRow({ icon, label, stop, onPress }) {
 }
 
 function ChangeList({ title, items, openRoute }) {
+  const { t, placeName } = useLang();
   if (!items || items.length === 0) return null;
+  const nameAt = (leg, i) => placeName(stopsById[leg.route.stops[i]].name);
   return (
     <View>
       <SectionTitle>{title}</SectionTitle>
-      {items.map((t) => (
-        <View key={t.legs.map((l) => l.route.id).join('-')} style={s.transfer}>
-          {t.legs.map((leg, idx) => (
+      {items.map((option) => (
+        <View key={option.legs.map((l) => l.route.id).join('-')} style={s.transfer}>
+          {option.legs.map((leg, idx) => (
             <Pressable key={leg.route.id} style={s.leg} onPress={() => openRoute(leg.route.id)}>
               <RoutePlate number={leg.route.number} />
               <View style={{ flex: 1 }}>
-                <Text style={s.legTitle}>
-                  {stopsById[leg.route.stops[leg.from]].name} to {stopsById[leg.route.stops[leg.to]].name}
-                </Text>
+                <Text style={s.legTitle}>{t('trip.legTo', { a: nameAt(leg, leg.from), b: nameAt(leg, leg.to) })}</Text>
                 <Text style={s.legText}>
-                  {fmtDuration(legDuration(leg.route, leg.from, leg.to))}, Rs {legFare(leg.route, leg.from, leg.to)}
-                  {idx < t.viaIds.length ? `. Change at ${stopsById[t.viaIds[idx]].name}` : ''}
+                  {fmtDuration(legDuration(leg.route, leg.from, leg.to))},{' '}
+                  {t('common.money', { n: legFare(leg.route, leg.from, leg.to) })}
+                  {idx < option.viaIds.length
+                    ? `. ${t('trip.changeAt', { name: placeName(stopsById[option.viaIds[idx]].name) })}`
+                    : ''}
                 </Text>
               </View>
             </Pressable>
@@ -54,6 +57,7 @@ function ChangeList({ title, items, openRoute }) {
 export default function TripFinderScreen({ navigation }) {
   const { trip, setTrip, addRecent } = useApp();
   const now = useNow();
+  const { t, placeName } = useLang();
   const from = trip.fromId ? stopsById[trip.fromId] : null;
   const to = trip.toId ? stopsById[trip.toId] : null;
   const same = from && to && from.id === to.id;
@@ -72,8 +76,8 @@ export default function TripFinderScreen({ navigation }) {
     <ScrollView style={s.screen} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
       <View style={s.form}>
         <View style={{ flex: 1, gap: 8 }}>
-          <StopPickRow icon="radio-button-on" label="From" stop={from} onPress={() => navigation.navigate('StopPicker', { field: 'fromId' })} />
-          <StopPickRow icon="flag" label="To" stop={to} onPress={() => navigation.navigate('StopPicker', { field: 'toId' })} />
+          <StopPickRow icon="radio-button-on" label={t('trip.from')} stop={from} onPress={() => navigation.navigate('StopPicker', { field: 'fromId' })} />
+          <StopPickRow icon="flag" label={t('trip.to')} stop={to} onPress={() => navigation.navigate('StopPicker', { field: 'toId' })} />
         </View>
         <Pressable style={s.swap} onPress={() => setTrip({ fromId: trip.toId, toId: trip.fromId })} hitSlop={8}>
           <Ionicons name="swap-vertical" size={24} color={colors.ink} />
@@ -81,25 +85,22 @@ export default function TripFinderScreen({ navigation }) {
       </View>
 
       {(from || to) && (
-  <Pressable
-    onPress={() => setTrip({ fromId: null, toId: null })}
-    style={{ alignSelf: 'flex-end', padding: 12 }}
-  >
-    <Text style={{ color: colors.maroon, fontWeight: '700' }}>Clear trip</Text>
-  </Pressable>
-)}
+        <Pressable onPress={() => setTrip({ fromId: null, toId: null })} style={s.clear}>
+          <Text style={s.clearText}>{t('trip.clear')}</Text>
+        </Pressable>
+      )}
 
       {!from || !to ? (
-        <EmptyState icon="compass-outline" title="Where are you going?" body="Pick a starting stop and a destination to see which buses connect them." />
+        <EmptyState icon="compass-outline" title={t('trip.whereTitle')} body={t('trip.whereBody')} />
       ) : same ? (
-        <EmptyState icon="alert-circle-outline" title="Start and destination are the same" body="Choose a different stop for From or To." />
+        <EmptyState icon="alert-circle-outline" title={t('trip.sameTitle')} body={t('trip.sameBody')} />
       ) : (
         <View>
           <SectionTitle>
-            {result.direct.length} direct {result.direct.length === 1 ? 'bus' : 'buses'}
+            {result.direct.length === 1 ? t('trip.directOne') : t('trip.directMany', { n: result.direct.length })}
           </SectionTitle>
           {result.direct.length === 0 && (
-            <Text style={s.none}>No bus runs straight from {from.name} to {to.name} in this dataset.</Text>
+            <Text style={s.none}>{t('trip.noDirect', { a: placeName(from.name), b: placeName(to.name) })}</Text>
           )}
           {result.direct.map(({ route, from: i, to: j }) => {
             const times = nextTimesAtStop(route, i, now, 3, j < i);
@@ -111,12 +112,16 @@ export default function TripFinderScreen({ navigation }) {
                 footer={
                   <View style={{ gap: 4 }}>
                     <Text style={s.legText}>
-                      {Math.abs(j - i)} {Math.abs(j - i) === 1 ? 'stop' : 'stops'}, about {fmtDuration(legDuration(route, i, j))}, Rs {legFare(route, i, j)}
+                      {t('trip.legInfo', {
+                        stops: Math.abs(j - i) === 1 ? t('common.stopOne') : t('common.stopMany', { n: Math.abs(j - i) }),
+                        d: fmtDuration(legDuration(route, i, j)),
+                        fare: t('common.money', { n: legFare(route, i, j) }),
+                      })}
                     </Text>
                     <Text style={s.legText}>
-                      Next from {from.name}:{' '}
-                      <Text style={s.bold}>{times.length ? times.map((t) => fmtClock(t)).join(', ') : 'none'}</Text>
-                      {times.length ? `  (${whenLabel(times[0], now)})` : ''}
+                      {t('trip.nextFrom', { name: placeName(from.name) })}{' '}
+                      <Text style={s.bold}>{times.length ? times.map((m) => fmtClock(m)).join(', ') : t('route.noTimetable')}</Text>
+                      {times.length ? `  (${whenLabel(times[0], now, t)})` : ''}
                     </Text>
                   </View>
                 }
@@ -124,11 +129,11 @@ export default function TripFinderScreen({ navigation }) {
             );
           })}
 
-          <ChangeList title="With one change" items={result.transfers} openRoute={openRoute} />
-          <ChangeList title="With two changes" items={result.twoChanges} openRoute={openRoute} />
+          <ChangeList title={t('trip.oneChange')} items={result.transfers} openRoute={openRoute} />
+          <ChangeList title={t('trip.twoChanges')} items={result.twoChanges} openRoute={openRoute} />
 
           {result.direct.length === 0 && result.transfers.length === 0 && result.twoChanges.length === 0 && (
-            <EmptyState icon="close-circle-outline" title="No connection found" body="This dataset has no link between these two stops. Try a nearby larger town." />
+            <EmptyState icon="close-circle-outline" title={t('trip.noConnTitle')} body={t('trip.noConnBody')} />
           )}
         </View>
       )}
@@ -150,6 +155,8 @@ const s = StyleSheet.create({
   pickLabel: { fontSize: 12, color: colors.muted, fontWeight: '600' },
   pickValue: { fontSize: 17, fontWeight: '700', color: colors.text },
   swap: { backgroundColor: colors.plate, borderRadius: 24, padding: 10, borderWidth: 2, borderColor: colors.card },
+  clear: { alignSelf: 'flex-end', padding: 12 },
+  clearText: { color: colors.maroon, fontWeight: '700' },
   none: { marginHorizontal: 16, color: colors.muted, fontSize: 14, marginBottom: 6 },
   legText: { fontSize: 13, color: colors.muted },
   legTitle: { fontSize: 15, fontWeight: '700', color: colors.text },

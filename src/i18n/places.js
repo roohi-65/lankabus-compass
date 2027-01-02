@@ -90,4 +90,30 @@ export const placeNames = {
   'Mannar': { si: 'මන්නාරම', ta: 'மன்னார்' },
   'Mullaitivu': { si: 'මුලතිව්', ta: 'முல்லைத்தீவு' },
   'Trincomalee': { si: 'ත්‍රිකුණාමලය', ta: 'திருகோணமலை' },
-}
+  'Batticaloa': { si: 'මඩකලපුව', ta: 'மட்டக்களப்பு' },
+  'Kalmunai': { si: 'කල්මුනේ', ta: 'கல்முனை' },
+  'Ampara': { si: 'අම්පාර', ta: 'அம்பாறை' },
+  'Pottuvil': { si: 'පොතුවිල්', ta: 'பொத்துவில்' },
+
+  // ---- stops added later ----
+  'Ragama': { si: 'රාගම', ta: 'ராகமை' },
+  'Nittambuwa': { si: 'නිට්ටඹුව', ta: 'நிட்டம்புவ' },
+  'Warakapola': { si: 'වරකාපොල', ta: 'வரக்காபொல' },
+  'Akkaraipattu': { si: 'අක්කරපත්තුව', ta: 'அக்கரைப்பற்று' },
+  'Kattankudy': { si: 'කත්තන්කුඩි', ta: 'காத்தான்குடி' },
+  'Valaichchenai': { si: 'වාලච්චේනෙ', ta: 'வாழைச்சேனை' },
+  'Kantale': { si: 'කන්තලේ', ta: 'கந்தளாய்' },
+  'Medawachchiya': { si: 'මැදවච්චිය', ta: 'மெதவாச்சி' },
+  'Mankulam': { si: 'මාන්කුලම', ta: 'மாங்குளம்' },
+  'Paranthan': { si: 'පරන්තන්', ta: 'பரந்தன்' },
+  'Elephant Pass': { si: 'ආනයිරවුව', ta: 'ஆனையிறவு' },
+  'Chavakachcheri': { si: 'චාවකච්චේරි', ta: 'சாவகச்சேரி' },
+};
+
+// Extra words that appear inside route names such as "Colombo - Matara (Galle Road)".
+export const routeWords = {
+  'Pettah': { si: 'පිටකොටුව', ta: 'புறக்கோட்டை' },
+  '(AC)': { si: '(වායු සමීකරණ)', ta: '(குளிரூட்டப்பட்ட)' },
+  '(Expressway)': { si: '(අධිවේගී මාර්ගය)', ta: '(அதிவேக நெடுஞ்சாலை)' },
+  '(Galle Road)': { si: '(ගාල්ල පාර)', ta: '(காலி வீதி)' },
+};

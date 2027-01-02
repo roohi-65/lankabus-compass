@@ -23,27 +23,13 @@ import { colors } from './src/theme';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
-const headerOptions = {
-  headerStyle: { backgroundColor: colors.ink },
-  headerTintColor: '#fff',
-  headerTitleStyle: { fontWeight: '800' },
-  headerShadowVisible: false,
-};
+const headerOptions = { headerStyle: { backgroundColor: colors.ink }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '800' }, headerShadowVisible: false };
 const TAB_ICONS = { Home: 'compass', Routes: 'bus', Stops: 'location', Trip: 'swap-horizontal', Saved: 'bookmark' };
 
 function Tabs() {
   const { t } = useLang();
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        ...headerOptions,
-        tabBarActiveTintColor: colors.plate,
-        tabBarInactiveTintColor: colors.faint,
-        tabBarStyle: { backgroundColor: colors.ink, borderTopColor: colors.inkSoft },
-        tabBarLabelStyle: { fontWeight: '700', fontSize: 11 },
-        tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />,
-      })}
-    >
+    <Tab.Navigator screenOptions={({ route }) => ({ ...headerOptions, tabBarActiveTintColor: colors.plate, tabBarInactiveTintColor: colors.faint, tabBarStyle: { backgroundColor: colors.ink, borderTopColor: colors.inkSoft }, tabBarLabelStyle: { fontWeight: '700', fontSize: 11 }, tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} /> })}>
       <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false, tabBarLabel: t('tab.home') }} />
       <Tab.Screen name="Routes" component={RoutesScreen} options={{ title: t('header.routes'), tabBarLabel: t('tab.routes') }} />
       <Tab.Screen name="Stops" component={StopsScreen} options={{ title: t('header.stops'), tabBarLabel: t('tab.stops') }} />
@@ -57,14 +43,8 @@ function Root() {
   const { ready } = useApp();
   const { t, ready: langReady } = useLang();
   const [minDone, setMinDone] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setMinDone(true), 2500);
-    return () => clearTimeout(timer);
-  }, []);
-
+  useEffect(() => { const t = setTimeout(() => setMinDone(true), 2500); return () => clearTimeout(t); }, []);
   if (!ready || !langReady || !minDone) return <SplashView />;
-
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={headerOptions}>
@@ -74,14 +54,7 @@ function Root() {
         <Stack.Screen name="Nearby" component={NearbyScreen} options={{ title: t('header.nearby') }} />
         <Stack.Screen name="Booking" component={BookingScreen} options={{ title: t('header.booking') }} />
         <Stack.Screen name="About" component={AboutScreen} options={{ title: t('header.about') }} />
-        <Stack.Screen
-          name="StopPicker"
-          component={StopPickerScreen}
-          options={({ route }) => ({
-            title: route.params.field === 'fromId' ? t('header.pickFrom') : t('header.pickTo'),
-            presentation: 'modal',
-          })}
-        />
+        <Stack.Screen name="StopPicker" component={StopPickerScreen} options={({ route }) => ({ title: route.params.field === 'fromId' ? t('header.pickFrom') : t('header.pickTo'), presentation: 'modal' })} />
       </Stack.Navigator>
     </NavigationContainer>
   );

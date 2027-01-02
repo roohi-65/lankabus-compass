@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { loadJSON, saveJSON } from '../utils/storage';
 import { strings } from './strings';
-import { placeNames, routeWords } from './places';
+import { placeNames } from './places';
+import { stops } from '../data';
 
 const LANG_KEY = 'lbc:lang';
 
@@ -12,17 +13,12 @@ export const LANGUAGES = [
   { code: 'ta', label: 'தமிழ்' },
 ];
 
-// everything that can appear inside a route name, longest first so
-// "Colombo Fort / Pettah" is matched before "Colombo"
-const allWords = { ...placeNames, ...routeWords };
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
-const wordRegex = new RegExp(
-  Object.keys(allWords)
-    .sort((a, b) => b.length - a.length)
-    .map(escapeRe)
-    .join('|'),
-  'g'
-);
+// Sinhala and Tamil names that ship with the stop data; places.js fills the gaps
+// (districts, provinces and Tamil names for the bigger towns).
+const dataNames = {};
+stops.forEach((s) => {
+  if (!dataNames[s.name]) dataNames[s.name] = { si: s.si, ta: s.ta };
+});
 
 const LanguageContext = createContext(null);
 export const useLang = () => useContext(LanguageContext);
@@ -59,14 +55,16 @@ export function LanguageProvider({ children }) {
   // name of a stop, district or province in the chosen language
   const placeName = (name) => {
     if (lang === 'en') return name;
-    const entry = placeNames[name];
-    return (entry && entry[lang]) || name;
+    const listed = placeNames[name] && placeNames[name][lang];
+    return listed || (dataNames[name] && dataNames[name][lang]) || name;
   };
 
-  // route names such as "Colombo - Kandy (AC)", translated word by word
   const routeName = (route) => {
-    if (lang === 'en') return route.name;
-    return route.name.replace(wordRegex, (m) => (allWords[m] && allWords[m][lang]) || m);
+    if (lang === 'si') return route.nameSi || route.name;
+    if (lang === 'ta') {
+      return route.nameTa || route.name.split(' - ').map(placeName).join(' - ');
+    }
+    return route.name;
   };
 
   return (
