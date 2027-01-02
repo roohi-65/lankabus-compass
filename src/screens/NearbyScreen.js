@@ -111,8 +111,7 @@ export default function NearbyScreen({ navigation }) {
             </View>
           ))}
           <Text style={s.footnote}>
-            Each stop is marked at its town centre, so distances show the nearest town in the app, not an exact bus halt.
-            Distances are in a straight line, so the road is longer.
+            Some stop positions are approximate. Distances are in a straight line, so the road is longer.
           </Text>
         </View>
       )}

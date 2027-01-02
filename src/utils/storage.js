@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const KEYS = {
-  favorites: 'lbc:favorites',
-  recents: 'lbc:recents',
-  notes: 'lbc:notes',
-  trip: 'lbc:trip',
+  favorites: 'lbc2:favorites',
+  recents: 'lbc2:recents',
+  notes: 'lbc2:notes',
+  trip: 'lbc2:trip',
 };
 
 export async function loadJSON(key, fallback) {

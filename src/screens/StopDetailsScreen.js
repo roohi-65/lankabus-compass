@@ -17,6 +17,7 @@ export default function StopDetailsScreen({ route: nav, navigation }) {
   const [note, setNoteText] = useState(getNote('stop', stop.id));
   const fav = isFavorite('stop', stop.id);
   const serving = routesByStop[stop.id] || [];
+  const [limit, setLimit] = useState(20);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -57,7 +58,7 @@ export default function StopDetailsScreen({ route: nav, navigation }) {
       <SectionTitle>
         {serving.length} {serving.length === 1 ? 'route' : 'routes'} serve this stop
       </SectionTitle>
-      {serving.map(({ route, index }) => {
+      {serving.slice(0, limit).map(({ route, index }) => {
         const last = route.stops.length - 1;
         const dirs = [];
         if (index < last) dirs.push({ to: placeName(stopsById[route.stops[last]].name), reverse: false });
@@ -76,10 +77,13 @@ export default function StopDetailsScreen({ route: nav, navigation }) {
                   <View key={d.to}>
                     <Text style={s.footLabel}>Towards {d.to} (estimated)</Text>
                     <View style={s.timeRow}>
-                      {nextTimesAtStop(route, index, now, 3, d.reverse).map((t) => (
-                        <View key={t} style={s.time}>
-                          <Text style={s.timeText}>{fmtClock(t)}</Text>
-                          <Text style={s.timeWhen}>{whenLabel(t, now)}</Text>
+                      {(d.reverse ? route.returns : route.departures).length === 0 && (
+                        <Text style={s.timeWhen}>{t('route.noTimetable')}</Text>
+                      )}
+                      {nextTimesAtStop(route, index, now, 3, d.reverse).map((time) => (
+                        <View key={time} style={s.time}>
+                          <Text style={s.timeText}>{fmtClock(time)}</Text>
+                          <Text style={s.timeWhen}>{whenLabel(time, now, t)}</Text>
                         </View>
                       ))}
                     </View>
@@ -90,6 +94,12 @@ export default function StopDetailsScreen({ route: nav, navigation }) {
           />
         );
       })}
+
+      {serving.length > limit && (
+        <Pressable onPress={() => setLimit(limit + 20)} style={{ alignItems: 'center', padding: 12 }}>
+          <Text style={{ color: colors.maroon, fontWeight: '800' }}>Show more routes ({serving.length - limit})</Text>
+        </Pressable>
+      )}
 
       <SectionTitle>My note</SectionTitle>
       <View style={{ paddingHorizontal: 16 }}>

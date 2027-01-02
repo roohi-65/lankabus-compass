@@ -120,7 +120,7 @@ export default function TripFinderScreen({ navigation }) {
                     </Text>
                     <Text style={s.legText}>
                       {t('trip.nextFrom', { name: placeName(from.name) })}{' '}
-                      <Text style={s.bold}>{times.length ? times.map((m) => fmtClock(m)).join(', ') : t('trip.none')}</Text>
+                      <Text style={s.bold}>{times.length ? times.map((m) => fmtClock(m)).join(', ') : t('route.noTimetable')}</Text>
                       {times.length ? `  (${whenLabel(times[0], now, t)})` : ''}
                     </Text>
                   </View>

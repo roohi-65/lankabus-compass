@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { fareScale } from '../data';
 
 export const toMin = (t) => {
   const [h, m] = t.split(':').map(Number);
@@ -38,21 +39,23 @@ export function useNow() {
   return now;
 }
 
-// Minutes after the origin departure that the bus reaches stop #index.
-// The dataset stores origin departures only, so intermediate times are estimated
-// by spreading the total journey time evenly across the stops.
-// Buses also run the opposite way on the same timetable (reverse = true).
-export const stopOffset = (route, index, reverse = false) => {
-  const n = route.stops.length;
-  if (n < 2) return 0;
-  const pos = reverse ? n - 1 - index : index;
-  return Math.round((route.durationMin * pos) / (n - 1));
+// Position of stop #index as a share (0 to 1) of the whole route, using NTC fare stages.
+const along = (route, index) => {
+  const s = route.stages;
+  const total = s[s.length - 1] - s[0];
+  return total > 0 ? (s[index] - s[0]) / total : 0;
 };
 
-// Next `count` times a bus of this route calls at stop #index (today, then tomorrow).
+// Estimated minutes after leaving the first terminal (or the last one, when reverse).
+export const stopOffset = (route, index, reverse = false) =>
+  Math.round(route.durationMin * (reverse ? 1 - along(route, index) : along(route, index)));
+
+// Next `count` times a bus calls at stop #index (today, then tomorrow).
+// Empty when NTC has published no timetable for that direction.
 export function nextTimesAtStop(route, index, now, count = 3, reverse = false) {
+  const list = reverse ? route.returns : route.departures;
   const offset = stopOffset(route, index, reverse);
-  const today = route.departures.map((d) => toMin(d) + offset);
+  const today = list.map((d) => toMin(d) + offset);
   const all = [...today, ...today.map((t) => t + 1440)].sort((a, b) => a - b);
   return all.filter((t) => t >= now).slice(0, count);
 }
@@ -66,10 +69,10 @@ export function whenLabel(min, now, t) {
   return fmtClock(min);
 }
 
-// Share of the route's fare/time for a partial ride between two stop indexes (either direction).
-export const legShare = (route, from, to) =>
-  Math.abs(to - from) / Math.max(1, route.stops.length - 1);
+// Time and fare of a partial ride between two stops (either direction).
 export const legDuration = (route, from, to) =>
-  Math.round(route.durationMin * legShare(route, from, to));
-export const legFare = (route, from, to) =>
-  Math.max(30, Math.round((route.fare * legShare(route, from, to)) / 10) * 10);
+  Math.round(route.durationMin * Math.abs(along(route, to) - along(route, from)));
+export const legFare = (route, from, to) => {
+  const stages = Math.max(1, Math.abs(route.stages[to] - route.stages[from]));
+  return fareScale[stages] || route.fare;
+};

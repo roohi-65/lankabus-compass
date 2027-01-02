@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useState } from 'react';
 import { View, Text, ScrollView, Pressable, TextInput, Linking, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { RoutePlate, Pill, SectionTitle, HeartButton, DataBadge } from '../components/ui';
+import { RoutePlate, SectionTitle, HeartButton, DataBadge } from '../components/ui';
 import { routesById, stopsById, verifiedById } from '../data';
 import { FEEDBACK_EMAIL } from '../config';
 import { useApp } from '../context/AppContext';
@@ -42,7 +42,6 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
         <RoutePlate number={route.number} size="lg" />
         <Text style={s.name}>{routeName(route)}</Text>
         <View style={s.headMeta}>
-          <Pill text={route.type} label={t(`type.${route.type}`)} color="#fff" />
           <Text style={s.operator}>{route.operator}</Text>
         </View>
       </View>
@@ -57,9 +56,11 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
         ))}
       </View>
 
+      <Text style={s.otherFares}>{t('route.otherFares', { semi: route.fareSemi, ac: route.fareAC })}</Text>
+
       <View style={s.nextBox}>
         <Text style={s.nextLabel}>{t('route.nextFrom', { name: placeName(origin.name) })}</Text>
-        <Text style={s.nextValue}>{next ? `${fmtClock(next)}  (${whenLabel(next, now, t)})` : t('route.noMore')}</Text>
+        <Text style={s.nextValue}>{next ? `${fmtClock(next)}  (${whenLabel(next, now, t)})` : t(route.departures.length ? 'route.noMore' : 'route.noTimetable')}</Text>
       </View>
 
       <SectionTitle>{t('route.stopsInOrder')}</SectionTitle>
@@ -69,7 +70,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
           const last = i === route.stops.length - 1;
           return (
             <Pressable
-              key={id}
+              key={`${id}-${i}`}
               style={s.stopRow}
               onPress={() => navigation.navigate('StopDetails', { stopId: id })}
             >
@@ -94,7 +95,7 @@ export default function RouteDetailsScreen({ route: nav, navigation }) {
       </SectionTitle>
       <View style={s.times}>
         {timetable.length === 0 ? (
-          <Text style={s.hint}>{t('route.noMoreToday')}</Text>
+          <Text style={s.hint}>{t(route.departures.length ? 'route.noMoreToday' : 'route.noTimetable')}</Text>
         ) : (
           timetable.map((d) => (
             <View key={d} style={[s.time, toMin(d) === (upcoming[0] && toMin(upcoming[0])) && s.timeNext]}>
@@ -158,6 +159,7 @@ const s = StyleSheet.create({
   fact: { flex: 1, alignItems: 'center', paddingVertical: 14, gap: 2 },
   factValue: { fontSize: 17, fontWeight: '800', color: colors.text },
   factLabel: { fontSize: 12, color: colors.muted },
+  otherFares: { fontSize: 13, color: colors.muted, paddingHorizontal: 16, paddingTop: 10 },
   nextBox: {
     margin: 16,
     marginBottom: 0,

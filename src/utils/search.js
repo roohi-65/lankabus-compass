@@ -3,102 +3,105 @@ import { placeNames } from '../i18n/places';
 
 const norm = (s) => s.toLowerCase().trim();
 
-// true when the query appears in the English, Sinhala or Tamil version of a place name
-const nameHit = (english, query) => {
-  const p = placeNames[english];
-  return [english, p && p.si, p && p.ta].some((n) => n && norm(n).includes(query));
+// one lower-case search string per stop: English, Sinhala and Tamil names plus district
+const stopText = {};
+const textFor = (stop) => {
+  if (!stopText[stop.id]) {
+    const extra = placeNames[stop.name] || {};
+    const district = placeNames[stop.district] || {};
+    stopText[stop.id] = norm(
+      [stop.name, stop.si, stop.ta, extra.si, extra.ta, stop.district, district.si, district.ta, stop.province]
+        .filter(Boolean)
+        .join('|')
+    );
+  }
+  return stopText[stop.id];
 };
 
-export const matchStop = (stop, q) => {
-  const query = norm(q);
-  if (!query) return true;
-  return (
-    nameHit(stop.name, query) || nameHit(stop.district, query) || nameHit(stop.province, query)
-  );
-};
+export const matchStop = (stop, q) => textFor(stop).includes(norm(q));
 
+const routeText = {};
 export const matchRoute = (route, q) => {
   const query = norm(q);
   if (!query) return true;
-  if (norm(route.number) === query || norm(route.name).includes(query)) return true;
-  return route.stops.some((id) => nameHit(stopsById[id].name, query));
+  if (norm(route.number) === query) return true;
+  if (!routeText[route.id]) {
+    routeText[route.id] = norm(
+      [route.name, route.nameSi, route.nameTa, ...route.stops.map((id) => textFor(stopsById[id]))]
+        .filter(Boolean)
+        .join('|')
+    );
+  }
+  return routeText[route.id].includes(query);
 };
 
+const stagesBetween = (route, i, k) => Math.abs(route.stages[k] - route.stages[i]);
+
+// Every stop you can reach from `stopId` on one bus, with the shortest such ride.
+// toward = false: ride starts at stopId.  toward = true: ride ends at stopId.
+function oneRide(stopId, toward) {
+  const best = new Map();
+  (routesByStop[stopId] || []).forEach(({ route, index }) => {
+    route.stops.forEach((other, k) => {
+      if (other === stopId) return;
+      const len = stagesBetween(route, index, k);
+      const current = best.get(other);
+      if (!current || len < current.len) {
+        best.set(other, { route, len, from: toward ? k : index, to: toward ? index : k });
+      }
+    });
+  });
+  return best;
+}
+
+// Direct buses, then one change, then two changes (only when nothing simpler exists).
+// Buses are assumed to run both ways.
 export function findTrips(fromId, toId) {
   const direct = [];
   (routesByStop[fromId] || []).forEach(({ route, index }) => {
     const j = route.stops.indexOf(toId);
     if (j !== -1 && j !== index) direct.push({ route, from: index, to: j });
   });
-  direct.sort(
-    (a, b) => Math.abs(a.to - a.from) - Math.abs(b.to - b.from) || a.route.fare - b.route.fare
-  );
-  const directIds = new Set(direct.map((d) => d.route.id));
+  direct.sort((a, b) => stagesBetween(a.route, a.from, a.to) - stagesBetween(b.route, b.from, b.to));
 
-  const best = {};
-  (routesByStop[fromId] || []).forEach(({ route: A, index: i }) => {
-    A.stops.forEach((viaId, k) => {
-      if (k === i || viaId === toId) return;
-      (routesByStop[viaId] || []).forEach(({ route: B, index: m }) => {
-        if (B.id === A.id || directIds.has(B.id)) return;
-        const q = B.stops.indexOf(toId);
-        if (q === -1 || q === m) return;
-        const total = Math.abs(k - i) + Math.abs(q - m);
-        const key = `${A.id}>${B.id}`;
-        if (!best[key] || total < best[key].total) {
-          best[key] = {
-            viaIds: [viaId],
-            total,
-            legs: [
-              { route: A, from: i, to: k },
-              { route: B, from: m, to: q },
-            ],
-          };
-        }
-      });
-    });
-  });
-  const transfers = Object.values(best)
-    .sort((a, b) => a.total - b.total)
-    .slice(0, 6);
+  const first = oneRide(fromId, false);
+  const last = oneRide(toId, true);
 
-  let twoChanges = [];
-  if (direct.length === 0 && transfers.length === 0) {
-    const found = {};
-    (routesByStop[fromId] || []).forEach(({ route: A, index: i }) => {
-      A.stops.forEach((v1, k) => {
-        if (k === i) return;
-        (routesByStop[v1] || []).forEach(({ route: B, index: m }) => {
-          if (B.id === A.id) return;
-          B.stops.forEach((v2, n) => {
-            if (n === m || v2 === v1) return;
-            (routesByStop[v2] || []).forEach(({ route: C, index: o }) => {
-              if (C.id === A.id || C.id === B.id) return;
-              const q = C.stops.indexOf(toId);
-              if (q === -1 || q === o) return;
-              const total = Math.abs(k - i) + Math.abs(n - m) + Math.abs(q - o);
-              const key = `${A.id}>${B.id}>${C.id}`;
-              if (!found[key] || total < found[key].total) {
-                found[key] = {
-                  viaIds: [v1, v2],
-                  total,
-                  legs: [
-                    { route: A, from: i, to: k },
-                    { route: B, from: m, to: n },
-                    { route: C, from: o, to: q },
-                  ],
-                };
-              }
-            });
-          });
-        });
-      });
+  const found = new Map();
+  if (direct.length === 0) {
+    first.forEach((a, viaId) => {
+      const b = last.get(viaId);
+      if (!b || a.route.id === b.route.id || viaId === toId) return;
+      const key = `${a.route.id}>${b.route.id}`;
+      const total = a.len + b.len;
+      if (!found.has(key) || total < found.get(key).total) {
+        found.set(key, { viaIds: [viaId], total, legs: [a, b] });
+      }
     });
-    twoChanges = Object.values(found)
-      .sort((a, b) => a.total - b.total)
-      .slice(0, 5);
   }
-  return { direct, transfers, twoChanges };
+  const transfers = [...found.values()].sort((x, y) => x.total - y.total).slice(0, 5);
+
+  const twoChanges = [];
+  if (direct.length === 0 && transfers.length === 0) {
+    routes.forEach((middle) => {
+      let board = null;
+      let leave = null;
+      middle.stops.forEach((id, k) => {
+        const a = first.get(id);
+        if (a && a.route.id !== middle.id && (!board || a.len < board.a.len)) board = { a, k, id };
+        const b = last.get(id);
+        if (b && b.route.id !== middle.id && (!leave || b.len < leave.b.len)) leave = { b, k, id };
+      });
+      if (!board || !leave || board.k === leave.k) return;
+      twoChanges.push({
+        viaIds: [board.id, leave.id],
+        total: board.a.len + stagesBetween(middle, board.k, leave.k) + leave.b.len,
+        legs: [board.a, { route: middle, from: board.k, to: leave.k }, leave.b],
+      });
+    });
+    twoChanges.sort((x, y) => x.total - y.total);
+  }
+  return { direct: direct.slice(0, 15), transfers, twoChanges: twoChanges.slice(0, 5) };
 }
 
 export function searchAll(q, limit = 6) {

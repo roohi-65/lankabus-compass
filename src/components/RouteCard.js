@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { RoutePlate, Pill } from './ui';
+import { RoutePlate } from './ui';
 import { colors, radius } from '../theme';
 import { fmtDuration } from '../utils/time';
 import { useApp } from '../context/AppContext';
@@ -20,7 +20,6 @@ export default function RouteCard({ route, onPress, footer }) {
             {routeName(route)}
           </Text>
           <View style={s.meta}>
-            <Pill text={route.type} label={t(`type.${route.type}`)} />
             <Text style={s.metaText}>{t('common.money', { n: route.fare })}</Text>
             <Text style={s.metaText}>{fmtDuration(route.durationMin)}</Text>
             {isVerified(route.id) && <Ionicons name="checkmark-circle" size={16} color={colors.green} />}
